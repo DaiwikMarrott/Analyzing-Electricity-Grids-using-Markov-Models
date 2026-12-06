@@ -12,3 +12,4 @@ __pycache__/
 .ruff_cache/
 results/r_crosscheck/windows.csv
 results/r_crosscheck/pars.txt
+ci-results/

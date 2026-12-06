@@ -1,7 +1,7 @@
 # Cross-check the NumPy HMM against depmixS4, the package the 2024 R code used.
 #
 #   python -m gridhmm export-r     # writes results/r_crosscheck/{windows.csv,pars.txt,meta.csv}
-#   Rscript r/crosscheck.R
+#   Rscript r/crosscheck.R         # or: Rscript r/crosscheck.R <dir>
 #
 # 1. Loads the Python model's parameters into an identical depmixS4 model and rescores the same
 #    windows with depmixS4's forward-backward. The two log-likelihoods should agree to rounding.
@@ -10,7 +10,8 @@
 
 suppressMessages(library(depmixS4))
 
-dir  <- "results/r_crosscheck"
+args <- commandArgs(trailingOnly = TRUE)
+dir  <- if (length(args) > 0) args[1] else "results/r_crosscheck"
 meta <- read.csv(file.path(dir, "meta.csv"), header = FALSE, row.names = 1)
 get  <- function(key) as.numeric(meta[key, 1])
 k    <- get("n_states")
@@ -49,3 +50,7 @@ out <- data.frame(
             as.character(packageVersion("depmixS4")))
 )
 write.csv(out, file.path(dir, "summary.csv"), row.names = FALSE)
+
+if (abs(py_ll - r_ll) > 1e-6 * abs(r_ll)) {
+  stop(sprintf("Python and depmixS4 disagree: |diff| = %.3g", abs(py_ll - r_ll)))
+}

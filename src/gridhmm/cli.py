@@ -42,6 +42,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("dashboard", help="render results/ into docs/index.html")
     e = sub.add_parser("export-r", help="export windows and a fitted model for r/crosscheck.R")
     e.add_argument("--states", type=int, default=6)
+    e.add_argument("--out", type=Path, help="output directory (default results/)")
     return p
 
 
