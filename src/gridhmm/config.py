@@ -32,7 +32,7 @@ class Config:
 
     # Train on everything up to this date (110 Fridays), test on the rest (44 Fridays).
     train_end: str = "2009-01-24"
-    # The last N training windows are held out to calibrate thresholds, never to fit.
+    # N training windows, spread evenly over the period, calibrate thresholds and are never fitted.
     val_windows: int = 20
 
     features: tuple[str, ...] = ORIGINAL_FEATURES
