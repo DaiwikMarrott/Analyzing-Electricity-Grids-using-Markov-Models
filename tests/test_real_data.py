@@ -40,3 +40,20 @@ def test_quick_pipeline_end_to_end(df, tmp_path):
     assert (tmp_path / "metrics.json").exists()
     assert set(res["headline"]) == {"spike", "level_shift", "freeze", "replay"}
     assert res["headline"]["freeze"]["stuck sensor"]["auc"]["mean"] > 0.95
+
+
+def test_dashboard_renders_from_quick_results(df, tmp_path):
+    import json
+    import shutil
+    from dataclasses import replace
+
+    from gridhmm.dashboard import render
+    from gridhmm.evaluate import quick_config, run
+
+    run(replace(quick_config(Config()), out_dir=tmp_path), log=lambda *_: None)
+    shutil.copy("results/benchmark.json", tmp_path / "benchmark.json")
+    out = render(tmp_path, tmp_path / "site")
+    page = out.read_text()
+    for img in (tmp_path / "site" / "assets").glob("*-light.png"):
+        assert f"assets/{img.name}" in page
+    assert json.loads((tmp_path / "metrics.json").read_text())["case_study"]

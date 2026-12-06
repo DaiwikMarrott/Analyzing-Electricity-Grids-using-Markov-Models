@@ -39,6 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--quick", action="store_true", help="small grid and few trials (for CI)")
     r.add_argument("--trials", type=int, help="trials per attack setting")
     r.add_argument("--out", type=Path, help="output directory (default results/)")
+    sub.add_parser("dashboard", help="render results/ into docs/index.html")
     e = sub.add_parser("export-r", help="export windows and a fitted model for r/crosscheck.R")
     e.add_argument("--states", type=int, default=6)
     return p
@@ -54,6 +55,10 @@ def main(argv: list[str] | None = None) -> int:
         cfg = replace(cfg, out_dir=args.out)
     if args.command == "run":
         cmd_run(cfg, args.quick)
+    elif args.command == "dashboard":
+        from gridhmm.dashboard import render
+
+        print(f"wrote {render(cfg.out_dir)}")
     elif args.command == "export-r":
         cmd_export_r(cfg, args.states)
     else:

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electricity grid anomaly detection with HMMs: results dashboard</title><style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;
+--line:rgba(11,11,11,.1);--accent:#257de0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;
+--ink:#efefef;--ink2:#9c9c9c;--line:rgba(255,255,255,.1);--accent:#338ced}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);
+font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:44px 0 6px}
+p{margin:0 0 12px;max-width:78ch}.lede{color:var(--ink2);font-size:16px}
+a{color:var(--accent)}.links{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 0;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:28px 0 8px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile .v{font-size:28px;font-weight:700;line-height:1.15}.tile .l{color:var(--ink2);font-size:13px;margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.card img{width:100%;height:auto;display:block}.row{display:grid;grid-template-columns:2.6fr 1fr;gap:14px}
+@media (max-width:820px){.row{grid-template-columns:1fr}}
+details{margin-top:10px}summary{cursor:pointer;color:var(--ink2);font-size:13.5px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;font-size:13px;margin-top:8px;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{color:var(--ink2);font-weight:600}.note{color:var(--ink2);font-size:13.5px}
+ul{margin:0 0 12px;padding-left:20px;max-width:80ch}li{margin:4px 0}
+footer{margin-top:48px;color:var(--ink2);font-size:13px}
+</style></head>
+<body><main>
+<h1>Electricity grid anomaly detection with hidden Markov models</h1>
+<p class="lede">An HMM learns how a household normally uses power on Friday mornings (06:00–09:00),
+then flags readings it finds surprising. It is trained on 90 windows from Dec 2006 to
+Jan 2009 and tested on 44 unseen Fridays in 2009, against four kinds of injected
+false-data attack and three baselines.</p>
+<div class="links"><a href="https://github.com/DaiwikMarrott/Analyzing-Electricity-Grids-using-Markov-Models">Code on GitHub</a>
+<a href="CMPT318_Report.html">Original 2024 course report</a>
+<a href="https://github.com/DaiwikMarrott/Analyzing-Electricity-Grids-using-Markov-Models/blob/main/results/metrics.json">Raw results (metrics.json)</a></div>
+
+<div class="tiles"><div class="tile"><div class="v">0.77</div><div class="l">HMM AUC on 3 sd spikes (best baseline 0.73)</div></div><div class="tile"><div class="v">100%</div><div class="l">of frozen-meter days caught by HMM + stuck-sensor rule</div></div><div class="tile"><div class="v">2.3%</div><div class="l">false alarms on clean 2009 test days (target ≤ 5%)</div></div><div class="tile"><div class="v">2e-11</div><div class="l">log-likelihood difference from R&#x27;s depmixS4, same parameters</div></div><div class="tile"><div class="v">11.6×</div><div class="l">faster HMM training than depmixS4</div></div></div>
+
+<h2>Injected attacks vs. detector alarms</h2>
+<p>One trial over the whole test period. Half the Fridays get a random attack (3 sd or 30 minutes);
+the detector (HMM + stuck-sensor rule, 4 hidden states) raises an alarm when the day score crosses
+the threshold. The threshold was set on clean training-period days only.</p>
+<div class="row"><div class="card"><picture><source srcset="assets/timeline-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/timeline-light.png" alt="Scatter of day anomaly scores for each 2009 test Friday, attacked days marked by attack type, with the alarm threshold" loading="lazy"></picture></div>
+<div class="card"><picture><source srcset="assets/confusion-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/confusion-light.png" alt="Confusion matrix of attacked and clean days against flagged and not flagged" loading="lazy"></picture></div></div>
+<details><summary>Table view: every test day</summary><div class="table-wrap"><table><thead><tr><th>Date</th><th>Attack injected</th><th>Day score</th><th>Flagged</th></tr></thead><tbody><tr><td>2009-01-30</td><td>freeze</td><td>12.759</td><td>yes</td></tr><tr><td>2009-02-06</td><td>replay</td><td>5.69</td><td>no</td></tr><tr><td>2009-02-13</td><td>level_shift</td><td>6.667</td><td>no</td></tr><tr><td>2009-02-20</td><td>spike</td><td>7.592</td><td>no</td></tr><tr><td>2009-02-27</td><td>none</td><td>4.853</td><td>no</td></tr><tr><td>2009-03-06</td><td>spike</td><td>6.42</td><td>no</td></tr><tr><td>2009-03-13</td><td>none</td><td>5.458</td><td>no</td></tr><tr><td>2009-03-20</td><td>level_shift</td><td>7.117</td><td>no</td></tr><tr><td>2009-03-27</td><td>spike</td><td>6.666</td><td>no</td></tr><tr><td>2009-04-03</td><td>none</td><td>2.855</td><td>no</td></tr><tr><td>2009-04-10</td><td>spike</td><td>9.913</td><td>yes</td></tr><tr><td>2009-04-17</td><td>spike</td><td>10.632</td><td>yes</td></tr><tr><td>2009-04-24</td><td>none</td><td>6.412</td><td>no</td></tr><tr><td>2009-05-01</td><td>none</td><td>4.226</td><td>no</td></tr><tr><td>2009-05-08</td><td>none</td><td>4.771</td><td>no</td></tr><tr><td>2009-05-15</td><td>spike</td><td>7.351</td><td>no</td></tr><tr><td>2009-05-22</td><td>none</td><td>4.319</td><td>no</td></tr><tr><td>2009-05-29</td><td>level_shift</td><td>9.401</td><td>yes</td></tr><tr><td>2009-06-05</td><td>none</td><td>4.966</td><td>no</td></tr><tr><td>2009-06-12</td><td>none</td><td>4.378</td><td>no</td></tr><tr><td>2009-06-19</td><td>none</td><td>5.715</td><td>no</td></tr><tr><td>2009-06-26</td><td>freeze</td><td>12.759</td><td>yes</td></tr><tr><td>2009-07-03</td><td>none</td><td>4.081</td><td>no</td></tr><tr><td>2009-07-10</td><td>spike</td><td>6.719</td><td>no</td></tr><tr><td>2009-07-17</td><td>none</td><td>5.397</td><td>no</td></tr><tr><td>2009-07-24</td><td>none</td><td>5.89</td><td>no</td></tr><tr><td>2009-07-31</td><td>spike</td><td>5.158</td><td>no</td></tr><tr><td>2009-08-07</td><td>spike</td><td>6.366</td><td>no</td></tr><tr><td>2009-08-14</td><td>level_shift</td><td>5.138</td><td>no</td></tr><tr><td>2009-08-21</td><td>none</td><td>3.865</td><td>no</td></tr><tr><td>2009-08-28</td><td>freeze</td><td>12.759</td><td>yes</td></tr><tr><td>2009-09-04</td><td>none</td><td>3.967</td><td>no</td></tr><tr><td>2009-09-11</td><td>none</td><td>5.133</td><td>no</td></tr><tr><td>2009-09-18</td><td>freeze</td><td>12.759</td><td>yes</td></tr><tr><td>2009-09-25</td><td>none</td><td>3.968</td><td>no</td></tr><tr><td>2009-10-02</td><td>level_shift</td><td>10.452</td><td>yes</td></tr><tr><td>2009-10-09</td><td>none</td><td>6.092</td><td>no</td></tr><tr><td>2009-10-16</td><td>freeze</td><td>12.759</td><td>yes</td></tr><tr><td>2009-10-23</td><td>none</td><td>7.165</td><td>no</td></tr><tr><td>2009-10-30</td><td>freeze</td><td>12.759</td><td>yes</td></tr><tr><td>2009-11-06</td><td>none</td><td>6.664</td><td>no</td></tr><tr><td>2009-11-13</td><td>spike</td><td>6.313</td><td>no</td></tr><tr><td>2009-11-20</td><td>none</td><td>6.853</td><td>no</td></tr><tr><td>2009-11-27</td><td>none</td><td>5.349</td><td>no</td></tr></tbody></table></div></details>
+
+<h2>Inside one attacked day</h2>
+<p>The HMM scores every minute by how surprising it is given everything earlier that morning,
+−log p(xₜ | x₁…xₜ₋₁), so it can point at <em>when</em> an attack happens, not only which day.</p>
+<div class="card"><picture><source srcset="assets/case-spike-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/case-spike-light.png" alt="Spike attack: active power with five injected spikes shaded, the HMM surprise per minute with flagged minutes, and the decoded hidden state" loading="lazy"></picture></div>
+<p class="note">1 of 5 injected spikes cross the minute alarm line, with 0 false minute alarms on the same day.</p>
+<div class="card"><picture><source srcset="assets/case-level_shift-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/case-level_shift-light.png" alt="Level-shift attack: active power with the injected 30 minutes shaded, the HMM surprise per minute, and the decoded hidden state" loading="lazy"></picture></div>
+<p class="note">No minute crosses the alarm line on this day. The decoded state (bottom strip) moves to a higher-consumption state for the injected half hour: the model explains the attack as the household switching something on. That is why a fixed z-score beats the HMM on level shifts.</p>
+<p>A frozen meter repeats its last reading. Every frozen value looks normal on its own, so no
+likelihood model can flag it, but active power is recorded to the watt and almost never repeats.</p>
+<div class="card"><picture><source srcset="assets/case-freeze-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/case-freeze-light.png" alt="Freeze attack: active power held constant for 30 minutes, and the run of identical readings crossing the training maximum" loading="lazy"></picture></div>
+<p class="note">Flagged from minute 9 of the freeze: the longest identical run in the 110 training-period windows is 9 minutes.</p>
+
+<h2>Which detector catches which attack</h2>
+<div class="card"><picture><source srcset="assets/auc-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/auc-light.png" alt="Heatmap of ROC-AUC by detector and attack" loading="lazy"></picture></div>
+<details><summary>Table view: all metrics at the headline setting (mean ± sd over 30 trials)</summary><div class="table-wrap"><table><thead><tr><th>Attack</th><th>Detector</th><th>ROC-AUC</th><th>Avg precision</th><th>Precision</th><th>Recall</th><th>F1</th><th>False-positive rate</th><th>Attacks localized (minute level)</th></tr></thead><tbody><tr><td>Spike</td><td>HMM</td><td>0.77 ± 0.09</td><td>0.75 ± 0.09</td><td>0.53</td><td>0.04</td><td>0.07</td><td>0.024</td><td>0.33</td></tr><tr><td>Spike</td><td>seasonal z-score</td><td>0.72 ± 0.07</td><td>0.73 ± 0.07</td><td>0.37</td><td>0.02</td><td>0.03</td><td>0.000</td><td>0.63</td></tr><tr><td>Spike</td><td>z-score</td><td>0.73 ± 0.08</td><td>0.76 ± 0.07</td><td>0.97</td><td>0.11</td><td>0.19</td><td>0.000</td><td>0.53</td></tr><tr><td>Spike</td><td>stuck sensor</td><td>0.48 ± 0.09</td><td>0.51 ± 0.05</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.000</td><td>0.00</td></tr><tr><td>Spike</td><td>HMM + stuck sensor</td><td>0.77 ± 0.09</td><td>0.75 ± 0.09</td><td>0.53</td><td>0.04</td><td>0.07</td><td>0.024</td><td>0.33</td></tr><tr><td>Level shift</td><td>HMM</td><td>0.88 ± 0.05</td><td>0.90 ± 0.05</td><td>0.93</td><td>0.39</td><td>0.54</td><td>0.024</td><td>0.55</td></tr><tr><td>Level shift</td><td>seasonal z-score</td><td>0.86 ± 0.06</td><td>0.88 ± 0.05</td><td>1.00</td><td>0.24</td><td>0.38</td><td>0.000</td><td>0.40</td></tr><tr><td>Level shift</td><td>z-score</td><td>0.91 ± 0.04</td><td>0.93 ± 0.03</td><td>1.00</td><td>0.64</td><td>0.78</td><td>0.000</td><td>0.62</td></tr><tr><td>Level shift</td><td>stuck sensor</td><td>0.51 ± 0.08</td><td>0.54 ± 0.06</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.000</td><td>0.00</td></tr><tr><td>Level shift</td><td>HMM + stuck sensor</td><td>0.88 ± 0.05</td><td>0.90 ± 0.05</td><td>0.93</td><td>0.39</td><td>0.54</td><td>0.024</td><td>0.55</td></tr><tr><td>Freeze</td><td>HMM</td><td>0.47 ± 0.08</td><td>0.52 ± 0.07</td><td>0.23</td><td>0.01</td><td>0.02</td><td>0.020</td><td>0.00</td></tr><tr><td>Freeze</td><td>seasonal z-score</td><td>0.48 ± 0.07</td><td>0.52 ± 0.06</td><td>0.03</td><td>0.00</td><td>0.00</td><td>0.000</td><td>0.00</td></tr><tr><td>Freeze</td><td>z-score</td><td>0.49 ± 0.07</td><td>0.54 ± 0.07</td><td>0.07</td><td>0.00</td><td>0.01</td><td>0.000</td><td>0.00</td></tr><tr><td>Freeze</td><td>stuck sensor</td><td>1.00 ± 0.00</td><td>1.00 ± 0.00</td><td>1.00</td><td>1.00</td><td>1.00</td><td>0.000</td><td>1.00</td></tr><tr><td>Freeze</td><td>HMM + stuck sensor</td><td>1.00 ± 0.00</td><td>1.00 ± 0.00</td><td>0.98</td><td>1.00</td><td>0.99</td><td>0.020</td><td>1.00</td></tr><tr><td>Replay</td><td>HMM</td><td>0.54 ± 0.09</td><td>0.58 ± 0.08</td><td>0.47</td><td>0.02</td><td>0.04</td><td>0.021</td><td>0.07</td></tr><tr><td>Replay</td><td>seasonal z-score</td><td>0.49 ± 0.07</td><td>0.53 ± 0.05</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.000</td><td>0.00</td></tr><tr><td>Replay</td><td>z-score</td><td>0.49 ± 0.09</td><td>0.53 ± 0.07</td><td>0.07</td><td>0.00</td><td>0.01</td><td>0.000</td><td>0.03</td></tr><tr><td>Replay</td><td>stuck sensor</td><td>0.49 ± 0.06</td><td>0.52 ± 0.04</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.000</td><td>0.00</td></tr><tr><td>Replay</td><td>HMM + stuck sensor</td><td>0.54 ± 0.09</td><td>0.58 ± 0.08</td><td>0.47</td><td>0.02</td><td>0.04</td><td>0.021</td><td>0.07</td></tr></tbody></table></div></details>
+<div class="card"><picture><source srcset="assets/sweep-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/sweep-light.png" alt="ROC-AUC against attack size or duration for each detector, four panels" loading="lazy"></picture></div>
+<details><summary>Table view: AUC for every setting</summary><div class="table-wrap"><table><thead><tr><th>attack</th><th>setting</th><th>HMM</th><th>seasonal z-score</th><th>z-score</th><th>stuck sensor</th></tr></thead><tbody><tr><td>freeze</td><td>10 min</td><td>0.509</td><td>0.522</td><td>0.499</td><td>1.0</td></tr><tr><td>freeze</td><td>15 min</td><td>0.449</td><td>0.481</td><td>0.469</td><td>1.0</td></tr><tr><td>freeze</td><td>20 min</td><td>0.485</td><td>0.475</td><td>0.482</td><td>1.0</td></tr><tr><td>freeze</td><td>30 min</td><td>0.467</td><td>0.478</td><td>0.489</td><td>1.0</td></tr><tr><td>freeze</td><td>45 min</td><td>0.435</td><td>0.473</td><td>0.448</td><td>1.0</td></tr><tr><td>freeze</td><td>5 min</td><td>0.499</td><td>0.49</td><td>0.498</td><td>0.985</td></tr><tr><td>level_shift</td><td>0.5 sd</td><td>0.521</td><td>0.55</td><td>0.544</td><td>0.495</td></tr><tr><td>level_shift</td><td>1.0 sd</td><td>0.528</td><td>0.526</td><td>0.578</td><td>0.487</td></tr><tr><td>level_shift</td><td>1.5 sd</td><td>0.57</td><td>0.569</td><td>0.639</td><td>0.497</td></tr><tr><td>level_shift</td><td>2.0 sd</td><td>0.696</td><td>0.664</td><td>0.735</td><td>0.553</td></tr><tr><td>level_shift</td><td>3.0 sd</td><td>0.881</td><td>0.856</td><td>0.914</td><td>0.505</td></tr><tr><td>level_shift</td><td>4.0 sd</td><td>0.993</td><td>0.962</td><td>0.999</td><td>0.501</td></tr><tr><td>replay</td><td>10 min</td><td>0.5</td><td>0.521</td><td>0.5</td><td>0.489</td></tr><tr><td>replay</td><td>15 min</td><td>0.528</td><td>0.477</td><td>0.483</td><td>0.509</td></tr><tr><td>replay</td><td>20 min</td><td>0.5</td><td>0.45</td><td>0.478</td><td>0.508</td></tr><tr><td>replay</td><td>30 min</td><td>0.542</td><td>0.491</td><td>0.486</td><td>0.494</td></tr><tr><td>replay</td><td>45 min</td><td>0.537</td><td>0.485</td><td>0.476</td><td>0.467</td></tr><tr><td>replay</td><td>5 min</td><td>0.519</td><td>0.525</td><td>0.524</td><td>0.501</td></tr><tr><td>spike</td><td>0.5 sd</td><td>0.527</td><td>0.511</td><td>0.508</td><td>0.498</td></tr><tr><td>spike</td><td>1.0 sd</td><td>0.506</td><td>0.501</td><td>0.517</td><td>0.481</td></tr><tr><td>spike</td><td>1.5 sd</td><td>0.543</td><td>0.537</td><td>0.563</td><td>0.446</td></tr><tr><td>spike</td><td>2.0 sd</td><td>0.59</td><td>0.569</td><td>0.573</td><td>0.454</td></tr><tr><td>spike</td><td>3.0 sd</td><td>0.773</td><td>0.722</td><td>0.729</td><td>0.478</td></tr><tr><td>spike</td><td>4.0 sd</td><td>0.963</td><td>0.878</td><td>0.894</td><td>0.512</td></tr></tbody></table></div></details>
+<ul>
+<li><b>Spikes:</b> the HMM is the best single detector, because it judges each reading against the
+household's current state rather than against the whole day.</li>
+<li><b>Level shifts:</b> a plain z-score does slightly better. A sustained jump looks to the HMM
+like the household switching on an appliance (moving to a high-consumption state), so it is less
+surprised than a fixed threshold is.</li>
+<li><b>Freeze:</b> only the stuck-sensor rule catches it, with no false alarms on clean days.</li>
+<li><b>Replay:</b> no detector beats chance. Looped data is genuine data, so catching it needs
+something other than the readings themselves (signed timestamps, a second meter, network logs).</li>
+</ul>
+
+<h2>Choosing the number of hidden states</h2>
+<div class="row"><div class="card"><picture><source srcset="assets/selection-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/selection-light.png" alt="BIC and validation detection AUC against the number of hidden states" loading="lazy"></picture></div>
+<div class="card"><picture><source srcset="assets/transitions-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/transitions-light.png" alt="Heatmap of the learned transition matrix" loading="lazy"></picture></div></div>
+<p>27.5% of reactive-power readings are exactly 0, and the sub-meter piles up at 0, 1 and 18 Wh.
+Extra states lock onto those point masses, so BIC rewards every state added. K was therefore chosen
+by detection AUC on held-out validation days, and the test days were never used for any choice.</p>
+<details><summary>Table view: every K</summary><div class="table-wrap"><table><thead><tr><th>K</th><th>Parameters</th><th>Train log-lik / reading</th><th>Validation log-lik / reading</th><th>BIC</th><th>Validation detection AUC</th><th>Fit seconds (5 restarts)</th></tr></thead><tbody><tr><td>2</td><td>15</td><td>-2.24</td><td>-2.239</td><td>72707</td><td>0.567</td><td>0.5</td></tr><tr><td>3</td><td>26</td><td>-1.64</td><td>-1.655</td><td>53395</td><td>0.692</td><td>1.2</td></tr><tr><td>4</td><td>39</td><td>-1.191</td><td>-1.224</td><td>38957</td><td>0.716</td><td>2.3</td></tr><tr><td>5</td><td>54</td><td>-1.003</td><td>-1.074</td><td>33024</td><td>0.697</td><td>3.1</td></tr><tr><td>6</td><td>71</td><td>-0.845</td><td>-0.939</td><td>28082</td><td>0.715</td><td>4.4</td></tr><tr><td>8</td><td>111</td><td>-0.548</td><td>-0.703</td><td>18843</td><td>0.707</td><td>6.5</td></tr><tr><td>10</td><td>159</td><td>-0.378</td><td>-0.537</td><td>13773</td><td>0.688</td><td>10.9</td></tr><tr><td>12</td><td>215</td><td>-0.041</td><td>-0.241</td><td>3422</td><td>0.668</td><td>20.1</td></tr></tbody></table></div></details>
+
+<h2>Re-running the 2024 experiment</h2>
+<p>The course project multiplied 1–3% of all test readings by 2–5× and made one yes/no decision for the
+whole test set. Run through the calibrated detector, the same injection is flagged on this share of days:</p>
+<div class="table-wrap"><table><thead><tr><th>2024 injection (share of points × U(2,5))</th><th>Log-likelihood per reading</th><th>Test days flagged</th></tr></thead><tbody><tr><td>clean</td><td>-1.178</td><td>2%</td></tr><tr><td>1%</td><td>-1.241</td><td>5%</td></tr><tr><td>2%</td><td>-1.305</td><td>11%</td></tr><tr><td>3%</td><td>-1.377</td><td>25%</td></tr></tbody></table></div>
+
+<h2>Speed</h2>
+<div class="card"><picture><source srcset="assets/benchmark-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/benchmark-light.png" alt="Bar chart of speed-ups from vectorization" loading="lazy"></picture></div>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th>Before</th><th>After</th><th>Speed-up</th></tr></thead><tbody><tr><td>Load data</td><td>1.78 s (CSV)</td><td>20 ms (Parquet)</td><td>91×</td></tr><tr><td>Build 154 daily windows</td><td>68 ms</td><td>24 ms</td><td>2.9×</td></tr><tr><td>Score 154 windows (forward pass)</td><td>199 ms</td><td>8 ms</td><td>24×</td></tr><tr><td>Fit a 6-state HMM (90 windows)</td><td>6.87 s (depmixS4, 62 it.)</td><td>0.59 s (NumPy, 27 it.)</td><td>11.6× (5.0× per it.)</td></tr></tbody></table></div>
+<p class="note">arm64 / Darwin / Python 3.12.3 / NumPy 2.5.5 / pandas 3.1.2. Each comparison checks that both versions produce the same output.</p>
+
+<h2>Method</h2>
+<ul>
+<li>Data: 1,556,444 one-minute readings (2006-12-16 to 2009-12-01), linear interpolation of gaps,
+standardized with statistics from training rows only.</li>
+<li>Model: diagonal Gaussian HMM written in NumPy (log-space forward-backward, Baum-Welch, Viterbi),
+with a variance floor so no state can collapse onto a repeated value. Same parameters give the same
+log-likelihood as R's depmixS4.</li>
+<li>Evaluation: 30 random trials per setting; thresholds from 5-fold out-of-fold scores on all
+110 training-period windows at a 5% false-alarm target.</li>
+</ul>
+<footer>Generated 2026-12-06 by <code>python -m gridhmm dashboard</code> from
+<code>results/metrics.json</code>. Built on the CMPT 318 (Fall 2024) group project by Sanchit Jain,
+Priyansh Sarvaiya, Daiwik Marrott and Luvveer Singh Lamba.</footer>
+</main></body></html>
