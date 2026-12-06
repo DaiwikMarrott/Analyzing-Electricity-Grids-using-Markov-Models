@@ -1,0 +1,30 @@
+{
+  "machine": "arm64 / Darwin / Python 3.12.3 / NumPy 2.5.5 / pandas 3.1.2",
+  "load": {
+    "csv_seconds": 1.784640957999727,
+    "parquet_seconds": 0.019683374999658554,
+    "speedup": 90.66742659887774
+  },
+  "windowing": {
+    "loop_seconds": 0.06787716699909652,
+    "vectorized_seconds": 0.023647459000130766,
+    "speedup": 2.8703788850515046,
+    "windows": 154
+  },
+  "forward": {
+    "per_window_seconds": 0.19944029100042826,
+    "batched_seconds": 0.008278125000288128,
+    "speedup": 24.092447383131635,
+    "windows": 154
+  },
+  "training": {
+    "n_states": 6,
+    "python_seconds": 0.593686416999844,
+    "python_iterations": 27,
+    "depmixS4_seconds": 6.87,
+    "depmixS4_iterations": 62,
+    "speedup_wall": 11.571765503272083,
+    "speedup_per_iteration": 5.039317235295907,
+    "note": "one fit each from its own start on the same 90 windows"
+  }
+}

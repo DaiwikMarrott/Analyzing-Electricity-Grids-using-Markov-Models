@@ -31,15 +31,21 @@ cat(sprintf("Same parameters  python: %.6f  depmixS4: %.6f  |diff|: %.2e\n",
 
 set.seed(7)
 t0 <- proc.time()[["elapsed"]]
-fitted <- fit(spec, verbose = FALSE, emcontrol = em.control(maxit = 500))
+log_lines <- capture.output(
+  fitted <- fit(spec, verbose = FALSE, emcontrol = em.control(maxit = 500))
+)
 r_secs <- proc.time()[["elapsed"]] - t0
+r_iter <- as.numeric(sub(".*iteration ([0-9]+).*", "\\1",
+                         grep("iteration", log_lines, value = TRUE)[1]))
 r_fit_ll <- as.numeric(logLik(fitted))
-cat(sprintf("Own fit          depmixS4: %.2f in %.2fs\n", r_fit_ll, r_secs))
+cat(sprintf("Own fit          depmixS4: %.2f in %.2fs (%d iterations)\n", r_fit_ll, r_secs, r_iter))
 
 out <- data.frame(
   metric = c("n_states", "python_loglik_same_pars", "depmix_loglik_same_pars", "abs_diff",
-             "depmix_fit_loglik", "depmix_fit_seconds", "python_fit_seconds", "depmixS4_version"),
-  value = c(k, py_ll, r_ll, abs(py_ll - r_ll), r_fit_ll, r_secs, get("python_fit_seconds"),
+             "depmix_fit_loglik", "depmix_fit_seconds", "depmix_fit_iterations",
+             "python_fit_seconds", "python_fit_iterations", "depmixS4_version"),
+  value = c(k, py_ll, r_ll, abs(py_ll - r_ll), r_fit_ll, r_secs, r_iter,
+            get("python_fit_seconds"), get("python_n_iter"),
             as.character(packageVersion("depmixS4")))
 )
 write.csv(out, file.path(dir, "summary.csv"), row.names = FALSE)

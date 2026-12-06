@@ -48,7 +48,16 @@ class Config:
     target_fpr: float = 0.05  # day-level threshold = (1 - target_fpr) quantile of validation scores
     minute_quantile: float = 0.995
     n_trials: int = 30
-    magnitudes: tuple[float, ...] = (0.5, 1.0, 1.5, 2.0, 3.0, 4.0)
+    magnitudes: tuple[float, ...] = (0.5, 1.0, 1.5, 2.0, 3.0, 4.0)  # spike / level_shift sweep
+    durations: tuple[int, ...] = (5, 10, 15, 20, 30, 45)  # freeze / replay sweep (minutes)
+    headline_magnitude: float = 3.0
+    headline_duration: int = 30
+    attack_duration: int = 30  # length of level shifts in the magnitude sweep
+    # K is chosen by mean validation AUC on these attacks (the test set is never used).
+    selection_attacks: tuple[tuple[str, float], ...] = (
+        ("spike", 2.0), ("spike", 3.0), ("level_shift", 2.0), ("level_shift", 3.0)
+    )
+    selection_trials: int = 20
     seed: int = 7
 
     extra: dict = field(default_factory=dict)

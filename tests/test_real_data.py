@@ -29,3 +29,14 @@ def test_pca_reproduces_report_table_2(df):
     report = [0.3679, 0.1788, 0.1391, 0.1096, 0.1017, 0.07583, 0.0271]
     np.testing.assert_allclose(res.explained_ratio, report, atol=6e-4)
     assert round(float(res.cumulative[2]), 4) == 0.6857
+
+
+def test_quick_pipeline_end_to_end(df, tmp_path):
+    from dataclasses import replace
+
+    from gridhmm.evaluate import quick_config, run
+
+    res = run(replace(quick_config(Config()), out_dir=tmp_path), log=lambda *_: None)
+    assert (tmp_path / "metrics.json").exists()
+    assert set(res["headline"]) == {"spike", "level_shift", "freeze", "replay"}
+    assert res["headline"]["freeze"]["stuck sensor"]["auc"]["mean"] > 0.95

@@ -116,3 +116,12 @@ def test_stuck_sensor_catches_freeze_but_not_spikes():
     spiked, _ = inject(clean[1], Attack("spike", magnitude=5.0), rng)
     scores = det.day_scores(np.stack([frozen, spiked]))
     assert scores[0] > limit >= scores[1]
+
+
+def test_out_of_fold_calibration_scores_every_window_once():
+    from gridhmm.detect import SeasonalZDetector, calibrate_oof
+
+    clean = RNG(8).normal(size=(25, 60, 2))
+    th, day = calibrate_oof(SeasonalZDetector, clean, target_fpr=0.1, minute_q=0.99, n_folds=5)
+    assert day.shape == (25,)
+    assert np.isclose((day > th.day).mean(), 0.08, atol=0.05)

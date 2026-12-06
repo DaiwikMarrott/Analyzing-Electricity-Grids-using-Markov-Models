@@ -1,4 +1,4 @@
-PY ?= .venv/bin/python
+PY ?= PYTHONPATH=src .venv/bin/python
 
 .PHONY: install test lint run dashboard bench crosscheck
 

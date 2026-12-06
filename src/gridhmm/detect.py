@@ -15,6 +15,7 @@ Attack kinds (all modelled on false-data-injection attacks on meters):
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -197,6 +198,33 @@ def calibrate(det: Detector, val: np.ndarray, target_fpr: float, minute_q: float
         day=float(np.quantile(det.day_scores(val), 1 - target_fpr)),
         minute=float(np.quantile(det.minute_scores(val), minute_q)),
     )
+
+
+def calibrate_oof(
+    make: Callable[[np.ndarray], Detector],
+    clean: np.ndarray,
+    target_fpr: float,
+    minute_q: float,
+    n_folds: int = 5,
+    seed: int = 0,
+) -> tuple[Thresholds, np.ndarray]:
+    """Thresholds from out-of-fold scores on clean windows.
+
+    Each fold is scored by a detector built (``make``) from the other folds only, so every window
+    is scored by a model that never saw it, exactly like a test window. This uses all ~110
+    training-period windows for calibration instead of a 20-window hold-out, which makes the
+    95th percentile far less noisy. Returns the thresholds and the out-of-fold day scores.
+    """
+    folds = np.array_split(np.random.default_rng(seed).permutation(len(clean)), n_folds)
+    day = np.empty(len(clean))
+    minute = np.empty(clean.shape[:2])
+    for f in folds:
+        det = make(np.delete(clean, f, axis=0))
+        day[f] = det.day_scores(clean[f])
+        minute[f] = det.minute_scores(clean[f])
+    th = Thresholds(day=float(np.quantile(day, 1 - target_fpr)),
+                    minute=float(np.quantile(minute, minute_q)))
+    return th, day
 
 
 def stuck_limit(det: StuckSensorDetector, *clean: np.ndarray) -> float:
