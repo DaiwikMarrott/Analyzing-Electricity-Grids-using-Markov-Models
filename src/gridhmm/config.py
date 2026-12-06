@@ -41,7 +41,7 @@ class Config:
     state_grid: tuple[int, ...] = (2, 3, 4, 5, 6, 8, 10, 12)
     n_restarts: int = 5
     max_iter: int = 300
-    tol: float = 1e-4
+    tol: float = 1e-6  # stop when mean log-likelihood per reading improves by less than this
     min_var: float = 1e-2  # variance floor (standardized units), stops states collapsing
 
     # Evaluation
