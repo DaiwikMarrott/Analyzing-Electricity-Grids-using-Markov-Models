@@ -27,6 +27,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 markers = ["slow: needs TermProjectData.txt (run with -m slow)"]
 addopts = "-m 'not slow'"
 
